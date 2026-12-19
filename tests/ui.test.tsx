@@ -1,0 +1,379 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import axeCore from 'axe-core'
+import { expect, test, vi } from 'vitest'
+import {
+  Alert,
+  Button,
+  Field,
+  Input,
+  Checkbox,
+  Switch,
+  RadioGroup,
+  RadioGroupItem,
+  Label,
+  Select,
+  SelectItem,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+  ConfirmDialog,
+  Table,
+  TableCaption,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+  ToastProvider,
+  Toast,
+  ToastViewport,
+  ToastTitle,
+  ToastClose,
+  PageHeader,
+  EmptyState,
+  StatCard,
+} from '../src'
+
+// jsdom has no layout or colour rendering. Scan component fragments including portals.
+async function axe(root: HTMLElement = document.body) {
+  const { violations } = await axeCore.run(root, {
+    rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+  })
+  expect(violations.map((v) => [v.id, v.nodes.map((n) => n.failureSummary)])).toEqual([])
+}
+
+test('Button defaults to a non-submit action and blocks pending and disabled clicks', async () => {
+  const user = userEvent.setup()
+  const click = vi.fn()
+  render(
+    <>
+      <Button onClick={click}>Save</Button>
+      <Button onClick={click} loading>
+        Saving
+      </Button>
+      <Button disabled onClick={click}>
+        Remove
+      </Button>
+    </>,
+  )
+  const [save, pending, disabled] = screen.getAllByRole('button')
+  expect(save).toHaveAttribute('type', 'button')
+  expect(pending).toHaveAttribute('aria-busy', 'true')
+  expect(pending).toBeDisabled()
+  for (const button of [save, pending, disabled]) await user.click(button)
+  expect(click).toHaveBeenCalledTimes(1)
+  await axe()
+})
+
+test('Field preserves explicit IDs and descriptions and clears resolved errors', async () => {
+  function form(error?: string) {
+    return (
+      <>
+        <span id="extra">Work only.</span>
+        <Field label="Email" description="Required." error={error}>
+          <Input id="email" aria-describedby="extra" />
+        </Field>
+      </>
+    )
+  }
+  const { rerender } = render(form('Invalid address.'))
+  const input = screen.getByRole('textbox', { name: 'Email' })
+  expect(input.id).toBe('email')
+  expect(input).toBeInvalid()
+  expect(input).toHaveAccessibleDescription('Work only. Required. Invalid address.')
+  await axe()
+  rerender(form())
+  expect(input).toBeValid()
+  expect(input).toHaveAccessibleDescription('Work only. Required.')
+})
+
+test('Checkbox and Switch toggle from the keyboard and skip disabled controls', async () => {
+  const user = userEvent.setup()
+  render(
+    <>
+      <Label>
+        <Checkbox defaultChecked="indeterminate" />
+        All
+      </Label>
+      <Switch disabled aria-label="Locked" />
+      <Label>
+        <Switch />
+        Alerts
+      </Label>
+    </>,
+  )
+  const box = screen.getByRole('checkbox', { name: 'All' })
+  expect(box).toBePartiallyChecked()
+  await user.tab()
+  await user.keyboard(' ')
+  expect(box).toBeChecked()
+  await user.tab()
+  await user.keyboard(' ')
+  expect(screen.getByRole('switch', { name: 'Alerts' })).toBeChecked()
+  expect(screen.getByRole('switch', { name: 'Locked' })).not.toBeChecked()
+  await axe()
+})
+
+test('RadioGroup selects a single option with arrows', async () => {
+  const user = userEvent.setup()
+  render(
+    <RadioGroup aria-label="Cycle" defaultValue="a">
+      <Label>
+        <RadioGroupItem value="a" />
+        Annual
+      </Label>
+      <Label>
+        <RadioGroupItem value="m" />
+        Monthly
+      </Label>
+    </RadioGroup>,
+  )
+  await user.tab()
+  await user.keyboard('{ArrowRight>}')
+  await waitFor(() => expect(screen.getByRole('radio', { name: 'Monthly' })).toBeChecked())
+  await user.keyboard('{/ArrowRight}')
+  expect(screen.getByRole('radio', { name: 'Annual' })).not.toBeChecked()
+  await axe()
+})
+
+test('Select trigger receives Field label and reflects selection', async () => {
+  const user = userEvent.setup()
+  render(
+    <Field label="City">
+      <Select placeholder="Choose">
+        <SelectItem value="bath">Bath</SelectItem>
+      </Select>
+    </Field>,
+  )
+  const trigger = screen.getByRole('combobox', { name: 'City' })
+  expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await axe()
+  await user.click(trigger)
+  await user.click(await screen.findByRole('option', { name: 'Bath' }))
+  expect(trigger).toHaveTextContent('Bath')
+})
+
+test('Tabs move focus and switch panels with arrow keys', async () => {
+  const user = userEvent.setup()
+  render(
+    <Tabs defaultValue="a">
+      <TabsList aria-label="Invoices">
+        <TabsTrigger value="a">Open</TabsTrigger>
+        <TabsTrigger value="b">Paid</TabsTrigger>
+      </TabsList>
+      <TabsContent value="a">Two due</TabsContent>
+      <TabsContent value="b">One paid</TabsContent>
+    </Tabs>,
+  )
+  await user.tab()
+  await user.keyboard('{ArrowRight}')
+  await waitFor(() =>
+    expect(screen.getByRole('tab', { selected: true, name: 'Paid' })).toHaveFocus(),
+  )
+  expect(screen.getByRole('tabpanel', { name: 'Paid' })).toHaveTextContent('One paid')
+  await axe()
+})
+
+test('Dialog has a description and restores focus on Escape and close', async () => {
+  const user = userEvent.setup()
+  render(
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Edit</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Contact</DialogTitle>
+        <DialogDescription>Change details</DialogDescription>
+        <DialogClose>Close</DialogClose>
+      </DialogContent>
+    </Dialog>,
+  )
+  const trigger = screen.getByRole('button')
+  await user.click(trigger)
+  const dialog = screen.getByRole('dialog', { name: 'Contact' })
+  expect(dialog).toHaveAccessibleDescription('Change details')
+  await axe(dialog)
+  await user.keyboard('{Escape}')
+  await waitFor(() => expect(trigger).toHaveFocus())
+  await user.click(trigger)
+  await user.click(screen.getByRole('button', { name: 'Close' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+function confirmation(onConfirm: () => Promise<void>) {
+  return (
+    <ConfirmDialog
+      trigger={<Button>Remove</Button>}
+      title="Delete record?"
+      description="Permanent removal"
+      confirmLabel="Delete"
+      variant="destructive"
+      onConfirm={onConfirm}
+    />
+  )
+}
+test('ConfirmDialog focuses Cancel and prevents repeats and dismissal while pending', async () => {
+  const user = userEvent.setup()
+  let finish!: () => void
+  const submit = vi.fn(
+    () =>
+      new Promise<void>((resolve) => {
+        finish = resolve
+      }),
+  )
+  render(confirmation(submit))
+  const trigger = screen.getByRole('button')
+  await user.click(trigger)
+  const cancel = screen.getByRole('button', { name: 'Cancel' })
+  expect(cancel).toHaveFocus()
+  await axe(screen.getByRole('dialog'))
+  await user.click(cancel)
+  expect(submit).not.toHaveBeenCalled()
+  await user.click(trigger)
+  const button = screen.getByRole('button', { name: 'Delete' })
+  await user.click(button)
+  expect(button).toBeDisabled()
+  expect(button).toHaveAttribute('aria-busy', 'true')
+  await user.click(button)
+  await user.keyboard('{Escape}')
+  expect(screen.getByRole('dialog')).toBeVisible()
+  expect(submit).toHaveBeenCalledTimes(1)
+  finish()
+  await waitFor(() => expect(trigger).toHaveFocus())
+})
+
+test('ConfirmDialog announces rejection and allows retry', async () => {
+  const user = userEvent.setup()
+  const submit = vi.fn().mockRejectedValueOnce(new Error()).mockResolvedValueOnce(undefined)
+  render(confirmation(submit))
+  await user.click(screen.getByRole('button'))
+  const confirm = screen.getByRole('button', { name: 'Delete' })
+  await user.click(confirm)
+  expect(await screen.findByRole('alert')).toHaveTextContent('try again')
+  await user.click(confirm)
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(submit).toHaveBeenCalledTimes(2)
+})
+
+test('Alert reserves urgent announcements for destructive messages', async () => {
+  render(
+    <>
+      <Alert>Updated</Alert>
+      <Alert variant="destructive">Failed</Alert>
+    </>,
+  )
+  expect(screen.getByRole('status')).toHaveTextContent('Updated')
+  expect(screen.getByRole('alert')).toHaveTextContent('Failed')
+  await axe()
+})
+
+test('Table exposes native caption, column and row headers', async () => {
+  render(
+    <Table>
+      <TableCaption>Accounts</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead scope="col">Name</TableHead>
+          <TableHead scope="col">Status</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableHead scope="row">Acme</TableHead>
+          <TableCell>Paid</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  )
+  expect(screen.getByRole('table', { name: 'Accounts' })).toBeInstanceOf(HTMLTableElement)
+  expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('scope', 'col')
+  expect(screen.getByRole('rowheader')).toHaveTextContent('Acme')
+  expect(screen.getByRole('cell')).toHaveTextContent('Paid')
+  await axe()
+})
+
+test('Toast renders in the viewport and dismisses manually', async () => {
+  const user = userEvent.setup()
+  const change = vi.fn()
+  render(
+    <ToastProvider duration={Infinity}>
+      <Toast defaultOpen onOpenChange={change}>
+        <ToastTitle>Saved</ToastTitle>
+        <ToastClose>Dismiss</ToastClose>
+      </Toast>
+      <ToastViewport />
+    </ToastProvider>,
+  )
+  const dismiss = await screen.findByRole('button', { name: 'Dismiss' })
+  expect(screen.getByRole('region')).toHaveTextContent('Saved')
+  await axe()
+  await user.click(dismiss)
+  expect(change).toHaveBeenCalledWith(false)
+  expect(dismiss).not.toBeInTheDocument()
+})
+
+test('Page and empty headings, decorative icon and metric direction remain meaningful', async () => {
+  render(
+    <main>
+      <PageHeader title="Invoices" />
+      <StatCard label="Balance" value="£90" trend="down" delta="10%" />
+      <EmptyState
+        title="No invoices"
+        icon={<svg aria-label="File" />}
+        action={<Button>Add invoice</Button>}
+      />
+    </main>,
+  )
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Invoices')
+  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('No invoices')
+  expect(screen.queryByLabelText('File')?.parentElement).toHaveAttribute('aria-hidden', 'true')
+  expect(screen.getByRole('definition')).toHaveTextContent('£90')
+  expect(screen.getByText('Down 10%')).toBeVisible()
+  await axe()
+})
+
+test('ConfirmDialog respects controlled open and loading props for synchronous actions', async () => {
+  const user = userEvent.setup()
+  const change = vi.fn()
+  const submit = vi.fn()
+  function dialog(loading: boolean) {
+    return (
+      <ConfirmDialog
+        open
+        loading={loading}
+        onOpenChange={change}
+        trigger={<Button>Publish</Button>}
+        title="Publish now?"
+        description="Everyone can view the page."
+        confirmLabel="Publish page"
+        onConfirm={submit}
+      />
+    )
+  }
+  const { rerender } = render(dialog(true))
+  expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+  await user.click(screen.getByRole('button', { name: /Publish page/ }))
+  expect(submit).not.toHaveBeenCalled()
+  expect(change).not.toHaveBeenCalled()
+  rerender(dialog(false))
+  await user.click(screen.getByRole('button', { name: 'Publish page' }))
+  expect(submit).toHaveBeenCalledOnce()
+  expect(change).toHaveBeenCalledWith(false)
+  expect(screen.getByRole('dialog')).toBeVisible()
+})
+
+test('StatCard includes zero values and distinguishes a flat trend from a missing comparison', () => {
+  const { rerender } = render(<StatCard label="Orders" value={0} delta={0} trend="flat" />)
+  expect(screen.getByRole('definition')).toHaveTextContent('0')
+  expect(screen.getByText('Unchanged 0')).toBeVisible()
+  rerender(<StatCard label="Orders" value={0} />)
+  expect(screen.queryByText(/Unchanged/)).toBeNull()
+})

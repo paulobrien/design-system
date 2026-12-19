@@ -1,0 +1,10 @@
+node_modules/
+dist/
+storybook-static/
+coverage/
+*.log
+*.tsbuildinfo
+*.tgz
+.env*
+.DS_Store
+/samples/theme-*.png

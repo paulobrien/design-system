@@ -1,0 +1,292 @@
+@reference 'tailwindcss';
+@reference '../styles/tailwind.css';
+
+/* Story-only layout. Keep the native table and status treatments local. */
+.ledger {
+  @apply grid min-h-screen bg-background text-foreground;
+  font: var(--pds-type-body);
+  grid-template-columns: 14rem minmax(0, 1fr);
+
+  aside {
+    @apply flex flex-col gap-8 bg-surface px-4 py-8;
+    border-right: 1px solid var(--pds-border);
+  }
+  .ledger-brand {
+    @apply flex items-center gap-3 px-3 text-primary;
+    font: var(--pds-type-section);
+  }
+  nav {
+    @apply grid gap-1 text-muted-foreground;
+  }
+  nav > * {
+    @apply flex items-center gap-3 rounded-control px-3 py-2;
+    font: var(--pds-type-label);
+  }
+  nav svg {
+    @apply size-4;
+  }
+  nav a {
+    @apply bg-selected text-primary no-underline;
+    font-weight: 600;
+  }
+  nav a:focus-visible {
+    outline: 2px solid var(--pds-ring);
+    outline-offset: 2px;
+  }
+  .ledger-user {
+    @apply mt-auto flex items-center gap-3 px-3;
+  }
+  .ledger-user b {
+    @apply grid size-9 place-items-center rounded-control bg-secondary text-secondary-foreground;
+  }
+  main {
+    @apply mx-auto grid w-full max-w-[90rem] content-start gap-6 p-8;
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  header,
+  footer,
+  .ledger-tools {
+    @apply flex flex-wrap items-center justify-between gap-4;
+  }
+  h1 {
+    margin: 0;
+    font: var(--pds-type-page);
+  }
+  dl,
+  section {
+    background: var(--pds-surface);
+    border: 1px solid var(--pds-border);
+    border-radius: var(--pds-radius-card);
+  }
+  dl {
+    @apply m-0 grid grid-cols-3 py-4;
+  }
+  dl div {
+    @apply px-6;
+  }
+  dl div + div {
+    border-left: 1px solid var(--pds-border);
+  }
+  dt,
+  thead,
+  footer,
+  small {
+    color: var(--pds-muted-foreground);
+    font: var(--pds-type-secondary);
+  }
+  dd {
+    @apply m-0 mt-1;
+    font: var(--pds-type-metric);
+    font-variant-numeric: tabular-nums;
+  }
+  .ledger-tools {
+    @apply items-end px-6 py-4;
+  }
+  label {
+    @apply grid w-full max-w-sm gap-2;
+    font: var(--pds-type-label);
+  }
+  footer div,
+  [role='group'] {
+    @apply flex flex-wrap gap-2;
+  }
+  [aria-pressed='true'] {
+    font-weight: 700;
+  }
+  .ledger-scroll {
+    @apply overflow-x-auto;
+  }
+  table {
+    @apply w-full border-collapse whitespace-nowrap text-left;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    @apply px-6 py-2;
+    border-top: 1px solid var(--pds-border);
+  }
+  th {
+    text-align: left;
+    font-weight: 600;
+  }
+  thead {
+    background: var(--pds-background);
+  }
+  tr > :last-child:not([colspan]) {
+    @apply text-right;
+  }
+  small {
+    display: block;
+    font: var(--pds-type-caption);
+  }
+  .ledger-status {
+    @apply inline-flex items-center gap-2 bg-muted px-2 py-1;
+    border-radius: var(--pds-radius-sm);
+    font: var(--pds-type-caption);
+    font-weight: 600;
+  }
+  .ledger-status::before {
+    content: '';
+    @apply size-1.5 rounded-full bg-current;
+  }
+  [data-status='Open'] {
+    @apply bg-selected text-primary;
+  }
+  [data-status='Overdue'] {
+    @apply bg-warning-subtle text-warning;
+  }
+  footer {
+    @apply px-6 py-3;
+    border-top: 1px solid var(--pds-border);
+  }
+  @media (max-width: 64rem) {
+    @apply block;
+    aside {
+      @apply gap-4 py-4;
+      border-right: 0;
+      border-bottom: 1px solid var(--pds-border);
+    }
+    nav {
+      @apply flex flex-wrap;
+    }
+    .ledger-user {
+      display: none;
+    }
+    main {
+      @apply p-4;
+    }
+  }
+  @media (max-width: 44rem) {
+    dl {
+      @apply grid-cols-1 gap-2;
+    }
+    dl div {
+      @apply flex flex-wrap items-center justify-between px-4;
+      border: 0;
+    }
+    dl div + div {
+      border: 0;
+    }
+    dd {
+      font: var(--pds-type-section);
+    }
+    .ledger-tools,
+    footer {
+      @apply px-4;
+    }
+  }
+}
+
+/* Leave the archived flair wrappers on the original layout. */
+[data-theme] > .ledger {
+  aside {
+    background: var(--pds-navigation);
+    color: var(--pds-navigation-foreground);
+    border: 0;
+  }
+  .ledger-brand {
+    color: inherit;
+    font: 700 1.375rem/1.3 var(--pds-font-display);
+    letter-spacing: var(--pds-tracking-page);
+  }
+  .ledger-brand svg,
+  nav a:focus-visible {
+    color: var(--pds-navigation-accent);
+    outline-color: var(--pds-navigation-accent);
+  }
+  nav,
+  .ledger-user small {
+    color: var(--pds-navigation-muted);
+  }
+  nav {
+    gap: var(--pds-space-2);
+  }
+  nav a,
+  .ledger-user b {
+    background: var(--pds-navigation-selected);
+    color: var(--pds-navigation-accent);
+  }
+  .ledger-user {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--pds-navigation-selected);
+  }
+  h1,
+  dd {
+    letter-spacing: var(--pds-tracking-page);
+  }
+  dl {
+    padding: 0;
+    border: 0;
+    gap: var(--pds-space-4);
+    background: transparent;
+  }
+  dl div {
+    padding-block: var(--pds-space-4);
+    border: 1px solid var(--pds-border);
+    border-radius: var(--pds-radius-panel);
+    background: var(--pds-panel);
+  }
+  dl div:nth-child(2) {
+    background: var(--pds-panel-emphasis);
+  }
+  dl div:last-child {
+    background: var(--pds-panel-attention);
+  }
+  dt,
+  thead {
+    font: var(--pds-type-heading);
+    text-transform: var(--pds-heading-case);
+    letter-spacing: var(--pds-heading-spacing);
+  }
+  dt {
+    color: inherit;
+  }
+  dt::before {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.625rem;
+    vertical-align: 0.1em;
+    background: var(--pds-accent);
+    border-radius: var(--pds-radius-sm);
+  }
+  dd {
+    margin-top: var(--pds-space-2);
+  }
+  tr > td:last-child:not([colspan]) {
+    font-weight: 600;
+  }
+  [data-status='Settled'] {
+    background: var(--pds-success-subtle);
+    color: var(--pds-success);
+  }
+  @media (max-width: 44rem) {
+    dd {
+      margin: 0;
+    }
+  }
+}
+
+[data-theme='fun'] > .ledger {
+  dl div,
+  section,
+  header button:enabled,
+  button[aria-pressed='true'] {
+    border: 1px solid color-mix(in srgb, var(--pds-foreground) 18%, transparent);
+    box-shadow: var(--pds-shadow-subtle);
+  }
+  header button:focus-visible,
+  button[aria-pressed]:focus-visible {
+    box-shadow: none;
+  }
+  nav a {
+    border: 1px solid var(--pds-navigation-accent);
+  }
+  .ledger-user b {
+    background: var(--pds-secondary);
+    color: var(--pds-secondary-foreground);
+    border: 1px solid var(--pds-navigation-foreground);
+  }
+}
