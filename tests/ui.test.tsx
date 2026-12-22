@@ -40,6 +40,14 @@ import {
   PageHeader,
   EmptyState,
   StatCard,
+  Agenda,
+  AgendaDay,
+  AgendaEvent,
+  AttentionBanner,
+  Card,
+  CardHeading,
+  FilterGroup,
+  ScrollArea,
 } from '../src'
 
 // jsdom has no layout or colour rendering. Scan component fragments including portals.
@@ -376,4 +384,69 @@ test('StatCard includes zero values and distinguishes a flat trend from a missin
   expect(screen.getByText('Unchanged 0')).toBeVisible()
   rerender(<StatCard label="Orders" value={0} />)
   expect(screen.queryByText(/Unchanged/)).toBeNull()
+})
+
+test('CardHeading keeps its level, hides its icon and shows a count of zero', async () => {
+  render(<CardHeading title="Home" level={2} icon={<svg data-testid="icon" />} count={0} />)
+  expect(screen.getByRole('heading', { level: 2, name: 'Home' })).toBeInTheDocument()
+  expect(screen.getByTestId('icon').closest('[aria-hidden="true"]')).not.toBeNull()
+  expect(screen.getByText('0')).toBeInTheDocument()
+  await axe()
+})
+
+test('AttentionBanner styles the link it is given', async () => {
+  render(<AttentionBanner title="2 need you" action={<a href="#review">Review 2</a>} />)
+  const link = screen.getByRole('link', { name: 'Review 2' })
+  expect(link).toHaveAttribute('href', '#review')
+  expect(link).toHaveClass('pds-button')
+  await axe()
+})
+
+test('FilterGroup marks one option as pressed and reports a choice', async () => {
+  const user = userEvent.setup()
+  const choose = vi.fn()
+  render(
+    <FilterGroup
+      label="Status"
+      value="all"
+      onValueChange={choose}
+      options={[
+        { value: 'all', label: 'All', count: 2 },
+        { value: 'open', label: 'Open', count: 0 },
+      ]}
+    />,
+  )
+  expect(screen.getByRole('group', { name: 'Status' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { pressed: true })).toHaveTextContent('All')
+  await user.click(screen.getByRole('button', { name: /Open/ }))
+  expect(choose).toHaveBeenCalledExactlyOnceWith('open')
+  await axe()
+})
+
+test('Agenda shows the date it was given in any time zone, and picks out today', async () => {
+  render(
+    <Agenda>
+      <AgendaDay date="2026-12-31" today locale="en-GB">
+        <AgendaEvent title="Party" note="20:00" />
+      </AgendaDay>
+      <AgendaDay date="2027-01-01" locale="en-GB">
+        <AgendaEvent title="Walk" />
+      </AgendaDay>
+    </Agenda>,
+  )
+  expect(screen.getByText('31').parentElement).toHaveTextContent('Today31Dec')
+  expect(screen.getByText('1').parentElement).toHaveTextContent('Fri1Jan')
+  await axe()
+})
+
+test('ScrollArea can be named and reached from the keyboard', async () => {
+  const user = userEvent.setup()
+  render(
+    <Card size="lg">
+      <ScrollArea label="Log">Lines</ScrollArea>
+    </Card>,
+  )
+  await user.tab()
+  expect(screen.getByRole('region', { name: 'Log' })).toHaveFocus()
+  await axe()
 })

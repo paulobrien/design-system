@@ -69,6 +69,20 @@ Pair large, tightly tracked titles and sentence-case headings with
 navy-tinted, a touch deeper than Corporate's. Keep accents static
 and clear of the focus ring.
 
+## Category colours
+
+Teal, violet and pink are the same in both themes. Each has a `-subtle` fill,
+as in `--pds-category-teal` on `--pds-category-teal-subtle`. Use them, or
+neutral, for groups such as Home and Work. Status colours keep one meaning.
+Some people cannot tell these hues apart, so always show the group's name.
+
+| Foreground on its subtle fill |  Light |   Dark |
+| ----------------------------- | -----: | -----: |
+| category-teal                 | 4.94:1 | 7.15:1 |
+| category-violet               | 6.14:1 | 6.89:1 |
+| category-pink                 | 5.20:1 | 6.52:1 |
+| neutral                       | 6.92:1 | 9.85:1 |
+
 ## Shared rules
 
 - Pair tokens as documented in [foundations](foundations.md): background with

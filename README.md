@@ -1,6 +1,6 @@
 # Paul Design System
 
-**v1 scope is complete locally.** The single npm package `@paul/ui` remains private and unpublished at 0.1.0. It includes foundations, 22 primitive families and four shared patterns for React 19. Applications own routing, data, validation and theme preferences.
+**v1 scope is complete locally.** The single npm package `@paul/ui` remains private and unpublished at 0.1.0. It includes foundations, 24 primitive families and eight shared patterns for React 19. Applications own routing, data, validation and theme preferences.
 
 ## Themes
 

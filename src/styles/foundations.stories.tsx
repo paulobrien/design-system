@@ -102,7 +102,7 @@ export const RadiusAndShadows: Story = {
   name: 'Radius & Shadows',
   render: () => (
     <div className="stack">
-      {['sm', 'control', 'card', 'panel', 'pill'].map((name) => (
+      {['sm', 'control', 'tile', 'card', 'panel', 'pill'].map((name) => (
         <div
           className="sample"
           key={name}

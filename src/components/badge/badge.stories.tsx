@@ -15,3 +15,14 @@ export const Variants: StoryObj = {
     </div>
   ),
 }
+
+export const Categories: StoryObj = {
+  render: () => (
+    <div className="row">
+      <Badge variant="teal">Home</Badge>
+      <Badge variant="violet">Work</Badge>
+      <Badge variant="pink">Family</Badge>
+      <Badge variant="neutral">Other</Badge>
+    </div>
+  ),
+}

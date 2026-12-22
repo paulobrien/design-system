@@ -31,6 +31,13 @@ export const Variants: StoryObj = {
       <Card>
         <CardContent>No pending requests</CardContent>
       </Card>
+      <Card size="lg">
+        <CardHeader>
+          <CardTitle>Delivery notes</CardTitle>
+          <CardDescription>Large, with more padding</CardDescription>
+        </CardHeader>
+        <CardContent>Leave parcels with reception before 17:00.</CardContent>
+      </Card>
     </div>
   ),
 }

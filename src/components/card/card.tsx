@@ -1,10 +1,13 @@
 import type { ComponentPropsWithRef } from 'react'
 import { cn } from '../../internal/cn.js'
 
-export type CardProps = ComponentPropsWithRef<'div'>
+export type CardProps = ComponentPropsWithRef<'div'> & {
+  /** Use lg for lists and mixed content. It has more padding on wide screens. */
+  size?: 'md' | 'lg'
+}
 
-export function Card({ className, ...props }: CardProps) {
-  return <div {...props} className={cn('pds-card', className)} />
+export function Card({ size = 'md', className, ...props }: CardProps) {
+  return <div {...props} className={cn('pds-card', size === 'lg' && 'pds-card-lg', className)} />
 }
 
 export type CardHeaderProps = ComponentPropsWithRef<'div'>

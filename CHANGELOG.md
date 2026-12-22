@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased)
 
+- Add CardHeading, AttentionBanner, FilterGroup and Agenda patterns, and IconTile and ScrollArea components, from their first use in a personal dashboard.
+- Add teal, violet and pink category colours and a neutral tone. Badge accepts them as variants. They tell groups apart without borrowing status colours.
+- Add `size="lg"` to Card, with 24px padding on wide screens. The default is unchanged.
+- Add `--pds-radius-tile` for small filled shapes, and scrollbar colours. Visual change: dialogs, menus and text areas now have thin scroll bars.
+
 - Add PageHeader, EmptyState, ConfirmDialog and StatCard with props types and stories. ConfirmDialog supports async actions and retry. StatCard uses the shared panel roles.
 - Add four gallery views, screen recipes, AI acceptance guidance and Vitest interaction and accessibility tests.
 

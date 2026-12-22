@@ -59,7 +59,9 @@ export {
   type TabsContentProps,
   TabsContent,
 } from './components/tabs/tabs.js'
-export { type BadgeProps, Badge } from './components/badge/badge.js'
+export { type BadgeProps, Badge, type CategoryVariant } from './components/badge/badge.js'
+export { type IconTileProps, IconTile } from './components/icon-tile/icon-tile.js'
+export { type ScrollAreaProps, ScrollArea } from './components/scroll-area/scroll-area.js'
 export { type AlertProps, Alert } from './components/alert/alert.js'
 export { type SkeletonProps, Skeleton } from './components/skeleton/skeleton.js'
 export { type SpinnerProps, Spinner } from './components/spinner/spinner.js'
@@ -104,6 +106,24 @@ export {
   type ToastViewportProps,
   ToastViewport,
 } from './components/toast/toast.js'
+export {
+  Agenda,
+  type AgendaProps,
+  AgendaDay,
+  type AgendaDayProps,
+  AgendaEvent,
+  type AgendaEventProps,
+} from './patterns/agenda/agenda.js'
+export {
+  AttentionBanner,
+  type AttentionBannerProps,
+} from './patterns/attention-banner/attention-banner.js'
+export { CardHeading, type CardHeadingProps } from './patterns/card-heading/card-heading.js'
+export {
+  FilterGroup,
+  type FilterGroupProps,
+  type FilterOption,
+} from './patterns/filter-group/filter-group.js'
 export { ConfirmDialog, type ConfirmDialogProps } from './patterns/confirm-dialog/confirm-dialog.js'
 export { EmptyState, type EmptyStateProps } from './patterns/empty-state/empty-state.js'
 export { PageHeader, type PageHeaderProps } from './patterns/page-header/page-header.js'

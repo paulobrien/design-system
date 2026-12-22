@@ -15,13 +15,13 @@ Human and AI contributors should read the consuming application's instructions, 
 
 ## Compose a screen
 
-Start with PageHeader for the single page heading and its actions. Keep titles plain, without decorative marks or slanted underlines. Use EmptyState with a next step when a query succeeds without results. Pair StatCard values with a named comparison period and direction in words. For irreversible actions use ConfirmDialog with an explicit verb and object, explain the consequence and return the action promise. Keep cancellation first in the focus order.
+Start with PageHeader for the single page heading and its actions. Keep titles plain, without decorative marks or slanted underlines. Use EmptyState with a next step when a query succeeds without results. Give a card that holds a list a CardHeading, with an icon and count if they help, and use Card size="lg". Use at most one AttentionBanner, near the top. Use FilterGroup to narrow content that stays on the page and Tabs to switch panels. Pair StatCard values with a named comparison period and direction in words. For irreversible actions use ConfirmDialog with an explicit verb and object, explain the consequence and return the action promise. Keep cancellation first in the focus order.
 
 See the [screen recipes](docs/recipes.md) and [acceptance checklist](docs/ai-guide.md).
 
 ## Use the foundations
 
-Use [semantic tokens](docs/foundations.md). Pair background with foreground, surface with foreground and primary with primary-foreground. Use muted-foreground for supporting copy, border for separators, input-border for fields and ring for focus. Pair danger, success, warning and info fills with their matching foregrounds. Test both themes and reduced motion.
+Use [semantic tokens](docs/foundations.md). Pair background with foreground, surface with foreground and primary with primary-foreground. Use muted-foreground for supporting copy, border for separators, input-border for fields and ring for focus. Pair danger, success, warning and info fills with their matching foregrounds. Use the category colours (teal, violet, pink and neutral) to tell groups apart and keep status colours for status. Both need words beside them. Test both themes and reduced motion.
 
 Use the body and label type roles, standard controls (36px Corporate, 44px Fun) and 4px spacing increments. Start with 16px page padding on small screens and 24–32px on desktop. Group related controls, constrain long forms and give data tables room. Right-align comparable numbers with tabular figures. Use soft shadows in both themes, slightly deeper in Fun. Keep playful accents static and clear of text and focus rings.
 
@@ -29,6 +29,6 @@ Use the body and label type roles, standard controls (36px Corporate, 44px Fun) 
 
 Prefer PascalCase component names without a brand prefix. Use variant for treatment, size for scale, disabled for unavailable, loading for pending and invalid for validation failure. Preserve native props. Use open, defaultOpen and onOpenChange for disclosure controls. Use className for layout.
 
-Apply the **rule of two**. Promote a shared abstraction after two distinct application uses or when a foundational accessibility or consistency need justifies it. Document a recipe first when the API is uncertain.
+Apply the **rule of two**. While there is only one consuming application, its proven parts may be promoted at once. Promote a shared abstraction after two distinct application uses or when a foundational accessibility or consistency need justifies it. Document a recipe first when the API is uncertain.
 
 Never invent exports, variants or props. Avoid deep imports, copied component forks, per-app shadcn generation, competing UI suites, arbitrary colour literals, internal selector overrides, decorative animation and removed focus indicators. Use Tailwind for application layout. Keep visual decisions in PDS.

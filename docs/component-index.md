@@ -20,6 +20,8 @@ Use the same named import syntax for every entry. The import column includes the
 | `import { RadioGroup, RadioGroupItem } from '@paul/ui'`                                                        | Choose one of several visible options.                  |
 | `import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@paul/ui'`             | Group related content and actions on a surface.         |
 | `import { Badge } from '@paul/ui'`                                                                             | Show a short category or status.                        |
+| `import { IconTile } from '@paul/ui'`                                                                          | Show a decorative icon beside the name of a group.      |
+| `import { ScrollArea } from '@paul/ui'`                                                                        | Scroll content that has a set size.                     |
 | `import { Separator } from '@paul/ui'`                                                                         | Divide adjacent groups.                                 |
 | `import { Table, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@paul/ui'`       | Present comparable data with native table semantics.    |
 | `import { Tabs, TabsList, TabsTrigger, TabsContent } from '@paul/ui'`                                          | Switch between related panels.                          |
@@ -34,6 +36,10 @@ Use the same named import syntax for every entry. The import column includes the
 | `import { EmptyState } from '@paul/ui'`                                                                        | Explain missing results and offer a next step.          |
 | `import { ConfirmDialog } from '@paul/ui'`                                                                     | Ask for confirmation and handle a pending action.       |
 | `import { StatCard } from '@paul/ui'`                                                                          | Present a labelled metric and optional text comparison. |
+| `import { CardHeading } from '@paul/ui'`                                                                       | Title a card with an optional icon and count.           |
+| `import { AttentionBanner } from '@paul/ui'`                                                                   | Sum up what needs someone, with one action.             |
+| `import { FilterGroup } from '@paul/ui'`                                                                       | Narrow content that stays on the page.                  |
+| `import { Agenda, AgendaDay, AgendaEvent } from '@paul/ui'`                                                    | List events by day.                                     |
 
 ## Patterns
 
@@ -185,6 +191,56 @@ Compose Card with CardHeader, CardTitle (h3), CardDescription, CardContent and C
     <Button variant="outline">Download receipt</Button>
   </CardFooter>
 </Card>
+```
+
+Card accepts `size="lg"` for lists and mixed content. Badge also accepts the category variants `teal`, `violet`, `pink` and `neutral`, which name a group and never a status.
+
+## IconTile and ScrollArea
+
+IconTile takes one Lucide icon and a category `variant`. It is hidden from assistive technology, so put its meaning in words beside it. ScrollArea needs a `label` and a size from className or style. The keyboard can focus it to scroll.
+
+```tsx
+<>
+  <IconTile variant="teal">
+    <House />
+  </IconTile>
+  <ScrollArea label="Delivery log" style={{ maxHeight: '12rem' }}>
+    {log}
+  </ScrollArea>
+</>
+```
+
+## CardHeading, AttentionBanner, FilterGroup and Agenda
+
+CardHeading takes a `title`, `level` 2 to 4 (default 3), and optional `icon`, `count` and `variant`. AttentionBanner takes one link or button as `action` and styles it. FilterGroup is controlled with `value` and `onValueChange`. The application filters the content.
+
+Give Agenda its days in order. AgendaDay takes a `date` such as `2026-12-31` and shows it as given in any time zone. The application decides which day is `today`. The `note` of an AgendaEvent must say what its colour stands for. Set `locale` and `todayLabel` for other languages.
+
+```tsx
+<>
+  <AttentionBanner
+    icon={<Bell />}
+    title="3 invoices need approval"
+    action={<a href="/review">Review 3</a>}
+  />
+  <FilterGroup
+    label="Status"
+    value={status}
+    onValueChange={setStatus}
+    options={[
+      { value: 'all', label: 'All', count: 12 },
+      { value: 'open', label: 'Open', count: 9 },
+    ]}
+  />
+  <Card size="lg">
+    <CardHeading title="Coming up" icon={<CalendarDays />} variant="violet" />
+    <Agenda>
+      <AgendaDay date="2026-06-18" today>
+        <AgendaEvent title="Pricing review" note="14:00 · Work" variant="violet" />
+      </AgendaDay>
+    </Agenda>
+  </Card>
+</>
 ```
 
 ## Table
