@@ -70,11 +70,11 @@
     --pds-button-active: color-mix(in srgb, var(--pds-danger), var(--pds-foreground) 18%);
   }
 
-  .pds-button:enabled:hover {
+  .pds-button:is(:enabled, a):hover {
     background-color: var(--pds-button-hover, var(--pds-hover));
   }
 
-  .pds-button:enabled:active {
+  .pds-button:is(:enabled, a):active {
     background-color: var(--pds-button-active, var(--pds-active));
   }
 
@@ -200,7 +200,7 @@
     border-color: var(--pds-primary);
   }
   .pds-checkbox {
-    border-radius: var(--pds-space-1);
+    border-radius: var(--pds-radius-xs);
   }
   .pds-checkbox svg {
     display: block;
@@ -671,7 +671,7 @@
   .pds-filter {
     @apply border-input-border bg-surface;
   }
-  .pds-filter[aria-pressed='true'] {
+  .pds-filter:is([aria-pressed='true'], [aria-current]) {
     --pds-button-hover: var(--pds-selected);
     background: var(--pds-selected);
     border-color: currentColor;
@@ -758,5 +758,36 @@
   .pds-agenda-note {
     font: var(--pds-type-secondary);
     color: var(--pds-muted-foreground);
+  }
+}
+
+/* Fingers need more room than small controls take, so their edges reach further than they look. */
+@layer components {
+  @media (pointer: coarse) {
+    .pds-button-sm {
+      position: relative;
+    }
+    .pds-button-sm::after {
+      content: '';
+      position: absolute;
+      inset: calc((var(--pds-control-sm) - var(--pds-control-lg)) / 2) 0;
+    }
+    /* Smaller text makes iOS zoom in on the field. */
+    .pds-input {
+      font-size: 1rem;
+    }
+  }
+
+  /* Backgrounds are replaced there, and they are how a choice is shown. */
+  @media (forced-colors: active) {
+    :is(
+      .pds-tabs-trigger[data-state='active'],
+      .pds-filter:is([aria-pressed='true'], [aria-current]),
+      .pds-option[data-highlighted]
+    ) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 }

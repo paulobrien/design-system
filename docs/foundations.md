@@ -53,9 +53,11 @@ Use `font: var(--pds-type-body)` for body copy. The system sans stack follows th
 | metric      | 32 / 40                  | 600    |
 
 - Multiply the `--pds-space-` suffix (1, 2, 3, 4, 6, 8, 12, 16) by 4px. Start at 8px within groups, 16px between controls and 24px between sections.
-- Minimum control heights are 32, 36 and 44px for sm, md and lg.
+- Minimum control heights are 32, 36 and 44px for sm, md and lg. With a coarse pointer, a small button responds to touch over 44px of height without looking bigger, so leave space between rows of them. Input text is 16px there, which stops iOS from zooming in.
+- Radius xs is 4px in both themes, for shapes that must not become pills: checkboxes, inline code and bars.
 - Radius sm, control, tile, card and panel map to 4, 4, 4, 8 and 12px. Tile is for small filled shapes such as IconTile, and is 10px in Fun. Reserve pill for fully rounded shapes.
 - Card padding is 16px. Card size="lg" has 24px from a 48rem viewport, for lists and mixed content.
 - Scroll areas, dialogs, menus and text areas have a thin scroll bar in `--pds-scrollbar`, or `--pds-scrollbar-hover` while in use.
 - Subtle shadows separate nearby surfaces. Floating shadows indicate raised content.
 - Fast and normal motion use 120 and 200ms. Reduced motion sets both to zero and stops loader rotation.
+- In forced colours, the current tab, filter and menu item use the system highlight.
