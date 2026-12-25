@@ -9,13 +9,19 @@ export type DialogProps = ComponentPropsWithRef<typeof R.Root>
 
 export const DialogTrigger = R.Trigger
 
-export type DialogContentProps = ComponentPropsWithRef<typeof R.Content> & PortalProps
+export type DialogContentProps = ComponentPropsWithRef<typeof R.Content> &
+  PortalProps & {
+    /** `lg` for a form beside a preview, `xl` for a gallery. */
+    size?: 'md' | 'lg' | 'xl'
+  }
 
-export function DialogContent({ container, className, ...props }: DialogContentProps) {
+const SIZES = { md: '', lg: 'pds-dialog-lg', xl: 'pds-dialog-xl' }
+
+export function DialogContent({ container, size = 'md', className, ...props }: DialogContentProps) {
   return (
     <R.Portal container={usePortalHost(container)}>
       <R.Overlay className="pds-overlay" />
-      <R.Content {...props} className={cn('pds-popup pds-dialog', className)} />
+      <R.Content {...props} className={cn('pds-popup pds-dialog', SIZES[size], className)} />
     </R.Portal>
   )
 }

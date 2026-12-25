@@ -48,6 +48,16 @@ import {
   CardHeading,
   FilterGroup,
   ScrollArea,
+  SideNav,
+  SideNavLink,
+  SideNavSection,
+  BottomNav,
+  BottomNavButton,
+  BottomNavLink,
+  SegmentedControl,
+  ListRow,
+  DetailPanel,
+  Toolbar,
 } from '../src'
 
 // jsdom has no layout or colour rendering. Scan component fragments including portals.
@@ -448,5 +458,83 @@ test('ScrollArea can be named and reached from the keyboard', async () => {
   )
   await user.tab()
   expect(screen.getByRole('region', { name: 'Log' })).toHaveFocus()
+  await axe()
+})
+
+test('SideNav names its places, marks the current one and keeps names when folded', async () => {
+  const nav = (collapsed: boolean) => (
+    <SideNav
+      label="Main"
+      collapsed={collapsed}
+      footer={<SideNavLink href="#s" icon={<svg />} label="Settings" />}
+    >
+      <SideNavSection title="Pages">
+        <SideNavLink href="#h" icon={<svg />} label="Home" current count={0} />
+        <SideNavLink href="#t" icon={<svg />} label="Tasks" count={4} countLabel="4 due" />
+      </SideNavSection>
+    </SideNav>
+  )
+  const { rerender } = render(nav(false))
+  expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent(/^Home$/)
+  expect(screen.getByRole('link', { name: 'Tasks 4 due' })).toBeInTheDocument()
+  rerender(nav(true))
+  expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('title', 'Settings')
+  await axe()
+})
+
+test('BottomNav mixes links with a button for the rest', async () => {
+  const user = userEvent.setup()
+  const more = vi.fn()
+  render(
+    <BottomNav label="Main">
+      <BottomNavLink href="#h" icon={<svg />} label="Home" current />
+      <BottomNavButton icon={<svg />} label="More" onClick={more} />
+    </BottomNav>,
+  )
+  expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+  await user.click(screen.getByRole('button', { name: 'More' }))
+  expect(more).toHaveBeenCalledOnce()
+  await axe()
+})
+
+test('SegmentedControl in a Toolbar presses one view and reports a choice', async () => {
+  const user = userEvent.setup()
+  const choose = vi.fn()
+  render(
+    <Toolbar label="Tasks">
+      <SegmentedControl
+        label="View"
+        value="list"
+        onValueChange={choose}
+        options={[
+          { value: 'list', label: 'List' },
+          { value: 'board', label: 'Board' },
+        ]}
+      />
+    </Toolbar>,
+  )
+  expect(screen.getByRole('group', { name: 'Tasks' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { pressed: true })).toHaveTextContent('List')
+  await user.click(screen.getByRole('button', { name: 'Board' }))
+  expect(choose).toHaveBeenCalledExactlyOnceWith('board')
+  await axe()
+})
+
+test('ListRow marks the open row, and DetailPanel is named by its title and closes', async () => {
+  const user = userEvent.setup()
+  const close = vi.fn()
+  render(
+    <>
+      <ListRow href="#a" title="Review" meta="10:42" description="Three options" current />
+      <DetailPanel title="Review" onClose={close}>
+        Details
+      </DetailPanel>
+    </>,
+  )
+  expect(screen.getByRole('link', { name: /Review/ })).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByRole('complementary', { name: 'Review' })).toHaveTextContent('Details')
+  await user.click(screen.getByRole('button', { name: 'Close' }))
+  expect(close).toHaveBeenCalledOnce()
   await axe()
 })

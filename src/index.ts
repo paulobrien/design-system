@@ -128,3 +128,27 @@ export { ConfirmDialog, type ConfirmDialogProps } from './patterns/confirm-dialo
 export { EmptyState, type EmptyStateProps } from './patterns/empty-state/empty-state.js'
 export { PageHeader, type PageHeaderProps } from './patterns/page-header/page-header.js'
 export { StatCard, type StatCardProps } from './patterns/stat-card/stat-card.js'
+export {
+  SideNav,
+  type SideNavProps,
+  SideNavSection,
+  type SideNavSectionProps,
+  SideNavLink,
+  type SideNavLinkProps,
+} from './patterns/side-nav/side-nav.js'
+export {
+  BottomNav,
+  type BottomNavProps,
+  BottomNavLink,
+  type BottomNavLinkProps,
+  BottomNavButton,
+  type BottomNavButtonProps,
+} from './patterns/bottom-nav/bottom-nav.js'
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentOption,
+} from './patterns/segmented-control/segmented-control.js'
+export { ListRow, type ListRowProps } from './patterns/list-row/list-row.js'
+export { DetailPanel, type DetailPanelProps } from './patterns/detail-panel/detail-panel.js'
+export { Toolbar, type ToolbarProps } from './patterns/toolbar/toolbar.js'

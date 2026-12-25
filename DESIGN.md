@@ -15,7 +15,9 @@ Human and AI contributors should read the consuming application's instructions, 
 
 ## Compose a screen
 
-Start with PageHeader for the single page heading and its actions. Keep titles plain, without decorative marks or slanted underlines. Use EmptyState with a next step when a query succeeds without results. Give a card that holds a list a CardHeading, with an icon and count if they help, and use Card size="lg". Use at most one AttentionBanner, near the top. Use FilterGroup to narrow content that stays on the page and Tabs to switch panels. Pair StatCard values with a named comparison period and direction in words. For irreversible actions use ConfirmDialog with an explicit verb and object, explain the consequence and return the action promise. Keep cancellation first in the focus order.
+Start with PageHeader for the single page heading and its actions. Keep titles plain, without decorative marks or slanted underlines. Use EmptyState with a next step when a query succeeds without results. Give a card that holds a list a CardHeading, with an icon and count if they help, and use Card size="lg". Use at most one AttentionBanner, near the top. Use FilterGroup to narrow content that stays on the page, SegmentedControl to switch between views of the same things and Tabs to switch panels. Pair StatCard values with a named comparison period and direction in words. For irreversible actions use ConfirmDialog with an explicit verb and object, explain the consequence and return the action promise. Keep cancellation first in the focus order.
+
+For an application with several pages, use SideNav, with PageHeader size="compact" and only that page's actions beside the title. Use BottomNav on a phone. Let working pages use the width of the window, and open the details of a chosen row beside its list in a DetailPanel instead of covering it.
 
 See the [screen recipes](docs/recipes.md) and [acceptance checklist](docs/ai-guide.md).
 
@@ -23,7 +25,7 @@ See the [screen recipes](docs/recipes.md) and [acceptance checklist](docs/ai-gui
 
 Use [semantic tokens](docs/foundations.md). Pair background with foreground, surface with foreground and primary with primary-foreground. Use muted-foreground for supporting copy, border for separators, input-border for fields and ring for focus. Pair danger, success, warning and info fills with their matching foregrounds. Use the category colours (teal, violet, pink and neutral) to tell groups apart and keep status colours for status. Both need words beside them. Test both themes and reduced motion.
 
-Use the body and label type roles, standard controls (36px Corporate, 44px Fun) and 4px spacing increments. Start with 16px page padding on small screens and 24–32px on desktop. Group related controls, constrain long forms and give data tables room. Right-align comparable numbers with tabular figures. Use soft shadows in both themes, slightly deeper in Fun. Keep playful accents static and clear of text and focus rings.
+Use the body and label type roles, standard controls (36px Corporate, 44px Fun, 36px in a Toolbar used with a mouse) and 4px spacing increments. Start with 16px page padding on small screens and 24–32px on desktop. Group related controls, constrain long forms and give data tables room. Right-align comparable numbers with tabular figures. Use soft shadows in both themes, slightly deeper in Fun. Keep playful accents static and clear of text and focus rings.
 
 ## Extend deliberately
 

@@ -40,6 +40,12 @@ Use the same named import syntax for every entry. The import column includes the
 | `import { AttentionBanner } from '@paul/ui'`                                                                   | Sum up what needs someone, with one action.             |
 | `import { FilterGroup } from '@paul/ui'`                                                                       | Narrow content that stays on the page.                  |
 | `import { Agenda, AgendaDay, AgendaEvent } from '@paul/ui'`                                                    | List events by day.                                     |
+| `import { SideNav, SideNavSection, SideNavLink } from '@paul/ui'`                                              | Move between the pages of an application.               |
+| `import { BottomNav, BottomNavLink, BottomNavButton } from '@paul/ui'`                                         | Move between the main places on a phone.                |
+| `import { SegmentedControl } from '@paul/ui'`                                                                  | Switch between views of the same things.                |
+| `import { ListRow } from '@paul/ui'`                                                                           | Open one thing of a list beside it.                     |
+| `import { DetailPanel } from '@paul/ui'`                                                                       | Show the details of one thing beside its list.          |
+| `import { Toolbar } from '@paul/ui'`                                                                           | Hold a row of controls at the top of a page or pane.    |
 
 ## Patterns
 
@@ -240,6 +246,45 @@ Give Agenda its days in order. AgendaDay takes a `date` such as `2026-12-31` and
       </AgendaDay>
     </Agenda>
   </Card>
+</>
+```
+
+## Navigation and working beside a list
+
+SideNav needs a `label`. Give it `header`, `footer` and `collapsed` as needed, and remember in the application whether it is folded. SideNavLink takes an `icon`, a `label`, `current`, and a `count` with a `countLabel` that says what is counted. Use `pds-side-nav-brand`, `pds-side-nav-search` and `pds-side-nav-button` inside `header`. On a phone, show BottomNav with three to five places instead, and put the rest behind a BottomNavButton.
+
+SegmentedControl is controlled like FilterGroup and takes an `icon` for each option. Give ListRow a `title`, and `icon`, `meta`, `description` and `current` as needed. DetailPanel takes a `title` and `onClose`. On a narrow screen, show it in a Dialog instead. Toolbar needs a `label`.
+
+```tsx
+<>
+  <SideNav label="Main">
+    <SideNavSection title="Pages">
+      <SideNavLink
+        href="/tasks"
+        icon={<ListChecks />}
+        label="Tasks"
+        count={4}
+        countLabel="4 due"
+        current
+      />
+    </SideNavSection>
+  </SideNav>
+  <PageHeader size="compact" title="Tasks" description="11 open" />
+  <Toolbar label="Tasks">
+    <SegmentedControl
+      label="View"
+      value={view}
+      onValueChange={setView}
+      options={[
+        { value: 'list', label: 'List' },
+        { value: 'board', label: 'Board' },
+      ]}
+    />
+  </Toolbar>
+  <ListRow href="#outline" title="Send the outline" meta="Today" current />
+  <DetailPanel title="Send the outline" onClose={close}>
+    {details}
+  </DetailPanel>
 </>
 ```
 

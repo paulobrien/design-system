@@ -17,3 +17,13 @@ export const Default: StoryObj = {
     />
   ),
 }
+export const Compact: StoryObj = {
+  render: () => (
+    <PageHeader
+      size="compact"
+      title="Tasks"
+      description="11 open, 1 overdue"
+      actions={<Button>Add task</Button>}
+    />
+  ),
+}

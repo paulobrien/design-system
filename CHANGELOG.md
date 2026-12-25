@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased)
 
+- Add SideNav and BottomNav, which use the navigation colours that were there already. SideNav folds to icons, and its links can count what needs someone.
+- Add SegmentedControl for switching views, so that views no longer look like filters.
+- Add ListRow and DetailPanel, for working down a list with the details of one thing beside it.
+- Add Toolbar and `--pds-control-toolbar`. Its controls are 36px high in both themes with a mouse, and keep their full height for touch.
+- Add `size="compact"` to PageHeader, with `--pds-type-page-compact`, for pages to work in. The default is unchanged.
+- Add `size="lg"` and `size="xl"` to DialogContent. The default is unchanged.
 - Add CardHeading, AttentionBanner, FilterGroup and Agenda patterns, and IconTile and ScrollArea components, from their first use in a personal dashboard.
 - Add teal, violet and pink category colours and a neutral tone. Badge accepts them as variants. They tell groups apart without borrowing status colours.
 - Add `size="lg"` to Card, with 24px padding on wide screens. The default is unchanged.
