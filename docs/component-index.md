@@ -251,7 +251,7 @@ Give Agenda its days in order. AgendaDay takes a `date` such as `2026-12-31` and
 
 ## Navigation and working beside a list
 
-SideNav needs a `label`. Give it `header`, `footer` and `collapsed` as needed, and remember in the application whether it is folded. SideNavLink takes an `icon`, a `label`, `current`, and a `count` with a `countLabel` that says what is counted. Use `pds-side-nav-brand`, `pds-side-nav-search` and `pds-side-nav-button` inside `header`. On a phone, show BottomNav with three to five places instead, and put the rest behind a BottomNavButton.
+SideNav needs a `label`. Give it `header`, `footer` and `collapsed` as needed, and remember in the application whether it is folded. SideNavLink takes an `icon`, a `label`, `current`, and a `count` with a `countLabel` that says what is counted. Use `pds-side-nav-brand`, `pds-side-nav-search` and `pds-side-nav-button` inside `header`. Put the words of the search button in a `span`, so that long ones are cut short instead of wrapping, and give it an `aria-label` only while the bar is folded. On a phone, show BottomNav with three to five places instead, and put the rest behind a BottomNavButton.
 
 SegmentedControl is controlled like FilterGroup and takes an `icon` for each option. Give ListRow a `title`, and `icon`, `meta`, `description` and `current` as needed. DetailPanel takes a `title` and `onClose`. On a narrow screen, show it in a Dialog instead. Toolbar needs a `label`.
 
