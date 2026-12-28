@@ -276,7 +276,7 @@
     --pds-primary-hover: var(--pds-ref-navy-200);
     --pds-primary-active: var(--pds-ref-navy-400);
     --pds-ring: var(--pds-ref-navy-bright);
-    --pds-selected: var(--pds-ref-navy-800);
+    --pds-selected: var(--pds-ref-navy-700);
     --pds-panel: var(--pds-ref-navy-700);
     --pds-panel-emphasis: var(--pds-ref-navy-750);
     --pds-panel-attention: var(--pds-ref-brass-950);

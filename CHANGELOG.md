@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- What is selected in Fun dark is lighter, because it had the same colour as menus and dialogs and could not be seen there.
 - Add SideNav and BottomNav, which use the navigation colours that were there already. SideNav folds to icons, and its links can count what needs someone.
 - Add SegmentedControl for switching views, so that views no longer look like filters.
 - Add ListRow and DetailPanel, for working down a list with the details of one thing beside it.
