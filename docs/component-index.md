@@ -28,6 +28,7 @@ Use the same named import syntax for every entry. The import column includes the
 | `import { Alert } from '@paul/ui'`                                                                             | Announce a persistent status or error.                  |
 | `import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from '@paul/ui'` | Bring a focused task into a modal.                      |
 | `import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@paul/ui'`          | Offer a keyboard-accessible action menu.                |
+| `import { DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@paul/ui'`                                     | Choose one of a few options in a menu, with a tick.     |
 | `import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '@paul/ui'`                          | Add supplemental hover and focus hints.                 |
 | `import { Spinner } from '@paul/ui'`                                                                           | Announce an operation in progress.                      |
 | `import { Skeleton } from '@paul/ui'`                                                                          | Reserve space while content loads.                      |
@@ -133,6 +134,21 @@ Use Button sizes, variants and loading behaviour. Supply a meaningful `aria-labe
   <Plus aria-hidden />
 </IconButton>
 ```
+
+Set `pressed` on a button that turns something on and off. It sets `aria-pressed`, and a thicker border shows it without relying on colour. Leave `pressed` out for a button that only acts. The name stays the same in both states, because "Show as list, pressed" would say the opposite of what is shown. If the name has to change, leave `pressed` out instead.
+
+```tsx
+<IconButton
+  aria-label="Show as cards"
+  variant="ghost"
+  pressed={cards}
+  onClick={() => setCards(!cards)}
+>
+  <LayoutGrid aria-hidden />
+</IconButton>
+```
+
+Button and IconButton also look unavailable with `aria-disabled`, which leaves them in the tab order. Ignore the press in the application. Use it where `disabled` would lose focus, as in the [reorder recipe](recipes.md#reorder-show-and-hide).
 
 ## Field, Label, Textarea and Select
 
@@ -251,7 +267,9 @@ Give Agenda its days in order. AgendaDay takes a `date` such as `2026-12-31` and
 
 ## Navigation and working beside a list
 
-SideNav needs a `label`. Give it `header`, `footer` and `collapsed` as needed, and remember in the application whether it is folded. SideNavLink takes an `icon`, a `label`, `current`, and a `count` with a `countLabel` that says what is counted. Use `pds-side-nav-brand`, `pds-side-nav-search` and `pds-side-nav-button` inside `header`. Put the words of the search button in a `span`, so that long ones are cut short instead of wrapping, and give it an `aria-label` only while the bar is folded. On a phone, show BottomNav with three to five places instead, and put the rest behind a BottomNavButton.
+SideNav needs a `label`. Give it `header`, `footer` and `collapsed` as needed, and remember in the application whether it is folded. SideNavLink takes an `icon`, a `label`, `current`, and a `count` with a `countLabel` that says what is counted. Use `pds-side-nav-brand`, `pds-side-nav-search` and `pds-side-nav-button` inside `header`. Put the words of the search button in a `span`, so that long ones are cut short instead of wrapping, and give it an `aria-label` only while the bar is folded. On a phone, below 48rem, show BottomNav with three to five places instead, and put the rest behind a BottomNavButton.
+
+BottomNav keeps each `label` on one line and cuts a long one short, such as a name that somebody chose. Assistive technology still reads all of it, so pass the full name. BottomNav has no counts.
 
 SegmentedControl is controlled like FilterGroup and takes an `icon` for each option. Give ListRow a `title`, and `icon`, `meta`, `description` and `current` as needed. DetailPanel takes a `title` and `onClose`. On a narrow screen, show it in a Dialog instead. Toolbar needs a `label`.
 
@@ -339,7 +357,7 @@ Alert and Badge share `variant` values of default, info, success, warning and de
 
 Use `asChild` with one focusable trigger. Roots support `open`, `defaultOpen` and `onOpenChange`. Content portals default to the document body. For locally themed surfaces pass the themed element as `container` to DialogContent, DropdownMenuContent, TooltipContent or Select.
 
-Give Dialog a title, description and visible close action. If omitting the description set `aria-describedby={undefined}` on DialogContent. Use DropdownMenuItem's `onSelect` for keyboard and pointer activation. Wrap tooltips in a shared TooltipProvider and keep essential instructions visible.
+Give Dialog a title, description and visible close action. If omitting the description set `aria-describedby={undefined}` on DialogContent. Use DropdownMenuItem's `onSelect` for keyboard and pointer activation. For a choice, put DropdownMenuRadioItems in a DropdownMenuRadioGroup with an `aria-label`, `value` and `onValueChange`. The current one has a tick and `aria-checked`. Wrap tooltips in a shared TooltipProvider and keep essential instructions visible.
 
 ```tsx
 <>
@@ -357,11 +375,22 @@ Give Dialog a title, description and visible close action. If omitting the descr
   </Dialog>
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
+      <Button>Invoice actions</Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent>
+      <DropdownMenuItem onSelect={duplicate}>Duplicate</DropdownMenuItem>
+      <DropdownMenuItem disabled>Refund</DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>
       <Button>Sort invoices</Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent>
-      <DropdownMenuItem onSelect={() => setSort('date')}>Date</DropdownMenuItem>
-      <DropdownMenuItem disabled>Balance</DropdownMenuItem>
+      <DropdownMenuRadioGroup aria-label="Sort by" value={sort} onValueChange={setSort}>
+        <DropdownMenuRadioItem value="date">Date</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="balance">Balance</DropdownMenuRadioItem>
+      </DropdownMenuRadioGroup>
     </DropdownMenuContent>
   </DropdownMenu>
   <TooltipProvider>

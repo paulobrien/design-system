@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased)
 
+- Add DropdownMenuRadioGroup and DropdownMenuRadioItem, for a choice in a menu. The current one has a tick.
+- Add `pressed` to IconButton, for a button that turns something on and off. Visual change: an IconButton that already had `aria-pressed="true"` now looks pressed.
+- Visual change: a Button with `aria-disabled="true"` now looks unavailable. It stays in the tab order.
+- Labels in BottomNav stay on one line, and long ones are cut short instead of wrapping.
+- Add recipes for display mode and for reordering, showing and hiding places. Document 48rem as the breakpoint between phone and desktop, and correct the contrast of primary on selected in Fun dark to 5.74:1.
 - What is selected in Fun dark is lighter, because it had the same colour as menus and dialogs and could not be seen there.
 - Add SideNav and BottomNav, which use the navigation colours that were there already. SideNav folds to icons, and its links can count what needs someone.
 - Add SegmentedControl for switching views, so that views no longer look like filters.

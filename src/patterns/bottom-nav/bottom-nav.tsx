@@ -50,6 +50,6 @@ const NavItem = ({ icon, children }: { icon: ReactNode; children: string }) => (
     <span aria-hidden="true" className="pds-nav-icon">
       {icon}
     </span>
-    <span>{children}</span>
+    <span className="pds-bottom-nav-label">{children}</span>
   </>
 )

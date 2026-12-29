@@ -25,6 +25,13 @@ import {
   DialogDescription,
   DialogClose,
   ConfirmDialog,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+  IconButton,
   Table,
   TableCaption,
   TableHeader,
@@ -89,6 +96,75 @@ test('Button defaults to a non-submit action and blocks pending and disabled cli
   for (const button of [save, pending, disabled]) await user.click(button)
   expect(click).toHaveBeenCalledTimes(1)
   await axe()
+})
+
+test('IconButton says whether it is pressed only if it can be, and keeps its name', async () => {
+  const user = userEvent.setup()
+  const toggle = vi.fn()
+  const buttons = (pressed: boolean) => (
+    <>
+      <IconButton aria-label="Show as cards" pressed={pressed} onClick={toggle}>
+        <svg aria-hidden />
+      </IconButton>
+      <IconButton aria-label="Add note">
+        <svg aria-hidden />
+      </IconButton>
+    </>
+  )
+  const { rerender } = render(buttons(false))
+  const button = screen.getByRole('button', { name: 'Show as cards' })
+  expect(button).toHaveAttribute('aria-pressed', 'false')
+  expect(screen.getByRole('button', { name: 'Add note' })).not.toHaveAttribute('aria-pressed')
+  await user.tab()
+  await user.keyboard(' ')
+  expect(toggle).toHaveBeenCalledOnce()
+  rerender(buttons(true))
+  expect(screen.getByRole('button', { name: 'Show as cards', pressed: true })).toBe(button)
+  await axe()
+})
+
+test('DropdownMenu ticks the current choice and takes another from the keyboard', async () => {
+  const user = userEvent.setup()
+  const choose = vi.fn()
+  const menu = (sort: string) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button>Sort</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuRadioGroup aria-label="Sort by" value={sort} onValueChange={choose}>
+          <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="balance" disabled>
+            Balance
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="date">Date</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuItem>Reset</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+  const { rerender } = render(menu('name'))
+  const trigger = screen.getByRole('button', { name: 'Sort' })
+  await user.tab()
+  await user.keyboard('{Enter}')
+  expect(screen.getByRole('group', { name: 'Sort by' })).toBeInTheDocument()
+  const name = screen.getByRole('menuitemradio', { name: 'Name' })
+  const date = screen.getByRole('menuitemradio', { name: 'Date' })
+  expect(name).toBeChecked()
+  expect(name.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  expect(date).not.toBeChecked()
+  expect(date.querySelector('svg')).toBeNull()
+  await axe(screen.getByRole('menu'))
+  await waitFor(() => expect(name).toHaveFocus())
+  await user.keyboard('{ArrowDown}')
+  await waitFor(() => expect(date).toHaveFocus())
+  await user.keyboard('{Enter}')
+  expect(choose).toHaveBeenCalledExactlyOnceWith('date')
+  await waitFor(() => expect(trigger).toHaveFocus())
+  expect(screen.queryByRole('menu')).toBeNull()
+  rerender(menu('date'))
+  await user.keyboard('{Enter}')
+  expect(screen.getByRole('menuitemradio', { checked: true })).toHaveTextContent('Date')
 })
 
 test('Field preserves explicit IDs and descriptions and clears resolved errors', async () => {
@@ -495,6 +571,21 @@ test('BottomNav mixes links with a button for the rest', async () => {
   expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   await user.click(screen.getByRole('button', { name: 'More' }))
   expect(more).toHaveBeenCalledOnce()
+  await axe()
+})
+
+test('BottomNav keeps the whole name of a place whose label is cut short', async () => {
+  const name = 'Household jobs for the whole family this week'
+  render(
+    <BottomNav label="Main">
+      <BottomNavLink href="#j" icon={<svg />} label={name} current />
+      <BottomNavButton icon={<svg />} label="More places" />
+    </BottomNav>,
+  )
+  expect(screen.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
+  for (const label of [name, 'More places']) {
+    expect(screen.getByText(label)).toHaveClass('pds-bottom-nav-label')
+  }
   await axe()
 })
 

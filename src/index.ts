@@ -85,6 +85,10 @@ export {
   DropdownMenuContent,
   type DropdownMenuItemProps,
   DropdownMenuItem,
+  type DropdownMenuRadioGroupProps,
+  DropdownMenuRadioGroup,
+  type DropdownMenuRadioItemProps,
+  DropdownMenuRadioItem,
 } from './components/dropdown-menu/dropdown-menu.js'
 export {
   Tooltip,

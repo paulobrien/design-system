@@ -4,21 +4,50 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
+  IconButton,
 } from '../../index'
+import { ArrowUpDown } from 'lucide-react'
 import { useState } from 'react'
 
 function Example() {
-  const [sort, setSort] = useState('Name')
+  const [done, setDone] = useState('')
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline">Invoice actions</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem onSelect={() => setDone('Duplicated')}>Duplicate</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setDone('Archived')}>Archive</DropdownMenuItem>
+          <DropdownMenuItem disabled>Refund</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <span role="status">{done}</span>
+    </>
+  )
+}
+
+function Choices() {
+  const [sort, setSort] = useState('date')
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline">Sort by {sort}</Button>
+        <IconButton variant="outline" aria-label="Sort by">
+          <ArrowUpDown aria-hidden />
+        </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
-        <DropdownMenuItem onSelect={() => setSort('Name')}>Name</DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => setSort('Date')}>Date</DropdownMenuItem>
-        <DropdownMenuItem disabled>Balance</DropdownMenuItem>
+        <DropdownMenuRadioGroup aria-label="Sort by" value={sort} onValueChange={setSort}>
+          <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="date">Date changed</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="balance" disabled>
+            Balance
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -33,6 +62,14 @@ export const Variants: StoryObj = {
   render: () => (
     <div className="row">
       <Example />
+    </div>
+  ),
+}
+
+export const RadioChoices: StoryObj = {
+  render: () => (
+    <div className="row">
+      <Choices />
     </div>
   ),
 }
