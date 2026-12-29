@@ -57,6 +57,7 @@ gold carries through from secondary actions to the current navigation item.
 | primary-active       | #103B7C | #82B2E6 |
 | secondary            | #F2C14E | #F2C14E |
 | secondary-foreground | #0E2037 | #0E2037 |
+| selected             | #DCEAFF | #1E3A5F |
 | navigation-selected  | #1E3A5F | #1E3A5F |
 | navigation-accent    | #F2C14E | #F2C14E |
 | panel                | #DCEAFF | #1E3A5F |
@@ -95,6 +96,9 @@ Some people cannot tell these hues apart, so always show the group's name.
 - Never hard-code a theme's hex values in an application. If a role is
   missing, add the semantic token to both themes in `src/styles/tokens.css`.
 - Status colour is always paired with text, in both themes.
+- Give a selected item on a panel a border, a tick or text as well. In Fun
+  `selected` and `panel` are the same colour, `#1E3A5F` in dark and `#DCEAFF`
+  in light, so the fill alone cannot be seen there.
 
 ## Contrast
 
@@ -116,7 +120,7 @@ These checks cover the listed pairs only.
 | success on success-subtle                |          4.79:1 |        10.62:1 |    4.79:1 |  10.62:1 |
 | danger on danger-subtle                  |          5.91:1 |         8.51:1 |    5.91:1 |   8.51:1 |
 | info on info-subtle                      |          6.16:1 |         8.15:1 |    6.16:1 |   8.15:1 |
-| primary on selected                      |         10.57:1 |         8.73:1 |    5.46:1 |   6.87:1 |
+| primary on selected                      |         10.57:1 |         8.73:1 |    5.46:1 |   5.74:1 |
 | navigation-accent on navigation-selected |          7.41:1 |         7.41:1 |    6.85:1 |   6.85:1 |
 | navigation-muted on navigation           |         10.07:1 |        10.07:1 |   10.07:1 |  10.07:1 |
 | disabled-foreground on disabled          |          6.92:1 |         9.85:1 |    6.92:1 |   9.85:1 |
