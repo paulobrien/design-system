@@ -352,3 +352,257 @@ export function Settings({
   )
 }
 ```
+
+## Display mode
+
+Shows one page to be seen from across a room. The navigation goes, and a named close button and Escape bring it back. The buttons fade when nobody is there. A mouse, a touch or a key brings them back, and so does keyboard focus.
+
+- The first touch only shows the buttons. They cannot be pressed until it is over.
+- Focus goes to the page's heading on the way in, so that a stray Enter does not close it, and back to the button that opened it on the way out.
+- `size="lg"` makes the buttons at least 44px in both themes.
+- Full screen is an extra. An iPhone has none, and the browser only allows it after a press. Escape leaves full screen first, and a second press closes display mode.
+
+The application decides whether display mode has an address, whether the screen stays awake, how the content fills the room and what to show if that content is gone.
+
+```tsx
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Maximize, Minimize, X } from 'lucide-react'
+import { Button, IconButton, PageHeader } from '@paul/ui'
+
+/** How long the buttons stay after the last sign of somebody. */
+const SHOWN_MS = 4000
+/** Longer than a tap, so that the one that shows a button cannot also press it. */
+const TAP_MS = 400
+const SIGNS = ['pointerdown', 'pointermove', 'keydown', 'wheel'] as const
+
+function useSomebodyHere() {
+  const [here, setHere] = useState(true)
+  useEffect(() => {
+    let showing: ReturnType<typeof setTimeout> | undefined
+    let hiding: ReturnType<typeof setTimeout> | undefined
+    const onSign = (event?: Event) => {
+      clearTimeout(showing)
+      clearTimeout(hiding)
+      const isTouch = event instanceof PointerEvent && event.pointerType !== 'mouse'
+      showing = setTimeout(() => setHere(true), isTouch ? TAP_MS : 0)
+      hiding = setTimeout(() => setHere(false), SHOWN_MS)
+    }
+    onSign()
+    for (const sign of SIGNS) window.addEventListener(sign, onSign, { passive: true })
+    return () => {
+      clearTimeout(showing)
+      clearTimeout(hiding)
+      for (const sign of SIGNS) window.removeEventListener(sign, onSign)
+    }
+  }, [])
+  return here
+}
+
+function onFullScreenChange(notify: () => void) {
+  document.addEventListener('fullscreenchange', notify)
+  return () => document.removeEventListener('fullscreenchange', notify)
+}
+const isFullScreen = () => Boolean(document.fullscreenElement)
+const leaveFullScreen = () => {
+  if (isFullScreen()) void document.exitFullscreen().catch(() => {})
+}
+const fillScreen = () => {
+  void document.documentElement.requestFullscreen().catch(() => {})
+}
+
+function DisplayControls({ onClose }: { onClose: () => void }) {
+  const here = useSomebodyHere()
+  const full = useSyncExternalStore(onFullScreenChange, isFullScreen)
+  useEffect(() => leaveFullScreen, [])
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      // An open menu or dialog closes first.
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (document.querySelector('dialog[open], :popover-open')) return
+      onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [onClose])
+  // Out of sight, they leave what is under them to be pressed.
+  const hidden =
+    'pointer-events-none opacity-0 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100'
+  return (
+    <div
+      className={`fixed top-2 right-2 z-10 flex gap-2 transition-opacity duration-(--pds-motion-normal) ${here ? '' : hidden}`}
+    >
+      {document.fullscreenEnabled && (
+        <IconButton
+          size="lg"
+          variant="outline"
+          aria-label={full ? 'Leave full screen' : 'Fill the screen'}
+          onClick={full ? leaveFullScreen : fillScreen}
+        >
+          {full ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
+        </IconButton>
+      )}
+      <IconButton size="lg" variant="outline" aria-label="Close display mode" onClick={onClose}>
+        <X aria-hidden />
+      </IconButton>
+    </div>
+  )
+}
+
+export function DisplayPage({
+  title,
+  navigation,
+  children,
+}: {
+  title: string
+  navigation: ReactNode
+  children: ReactNode
+}) {
+  const [onDisplay, setOnDisplay] = useState(false)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const opener = useRef<HTMLButtonElement>(null)
+  const wasOnDisplay = useRef(false)
+  useEffect(() => {
+    if (onDisplay === wasOnDisplay.current) return
+    wasOnDisplay.current = onDisplay
+    const next = onDisplay ? heading : opener
+    next.current?.focus()
+  }, [onDisplay])
+  return (
+    <>
+      {!onDisplay && navigation}
+      <main className="grid gap-6 p-4 md:p-8">
+        {onDisplay ? (
+          <div>
+            <h1 ref={heading} tabIndex={-1} className="sr-only">
+              {title}
+            </h1>
+            <DisplayControls onClose={() => setOnDisplay(false)} />
+          </div>
+        ) : (
+          <PageHeader
+            title={title}
+            actions={
+              <Button ref={opener} variant="outline" onClick={() => setOnDisplay(true)}>
+                Display mode
+              </Button>
+            }
+          />
+        )}
+        {children}
+      </main>
+    </>
+  )
+}
+```
+
+## Reorder, show and hide
+
+Lets people arrange the places in their navigation. The same buttons work with a mouse, a finger, a keyboard and a screen reader. Dragging can be added to them, but not replace them.
+
+- Every button names what it moves. A row of buttons that are all called Up says nothing.
+- At the ends the buttons are `aria-disabled` instead of `disabled`. A disabled button loses focus, and people press the same one again and again. The application has to ignore the press.
+- A status that is always on the page says where something went. It stays empty until something has moved.
+- What is hidden stays in the list, where it can be shown again.
+- Focus goes to the Add button when something is removed, because the button that removed it is gone.
+
+The application saves the order. If that can fail, put the old one back and say so in an Alert.
+
+```tsx
+import { useEffect, useRef, useState } from 'react'
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
+import { Button, ConfirmDialog, IconButton, Switch } from '@paul/ui'
+
+type Place = { id: string; label: string; shown: boolean }
+
+export function ArrangePlaces({
+  places,
+  onChange,
+  onAdd,
+}: {
+  places: Place[]
+  onChange: (places: Place[]) => void
+  onAdd: () => void
+}) {
+  const [status, setStatus] = useState('')
+  const add = useRef<HTMLButtonElement>(null)
+  const removed = useRef<string | null>(null)
+  useEffect(() => {
+    if (removed.current === null || places.some(({ id }) => id === removed.current)) return
+    removed.current = null
+    // Somebody may have gone elsewhere by now.
+    if (document.activeElement === document.body) add.current?.focus()
+  }, [places])
+
+  function move(index: number, by: 1 | -1) {
+    const to = index + by
+    const place = places[index]
+    if (!place || to < 0 || to >= places.length) return
+    const next = places.filter(({ id }) => id !== place.id)
+    next.splice(to, 0, place)
+    onChange(next)
+    setStatus(`${place.label}: ${to + 1} of ${places.length}.`)
+  }
+  function show(id: string, shown: boolean) {
+    onChange(places.map((place) => (place.id === id ? { ...place, shown } : place)))
+  }
+  function remove({ id, label }: Place) {
+    removed.current = id
+    onChange(places.filter((place) => place.id !== id))
+    setStatus(`${label} removed.`)
+  }
+
+  return (
+    <section aria-labelledby="arrange-places" className="grid gap-4">
+      <h2 id="arrange-places">Navigation</h2>
+      <ul className="grid gap-3">
+        {places.map((place, index) => (
+          <li key={place.id} className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate">{place.label}</span>
+            <Switch
+              aria-label={`Show ${place.label} in the navigation`}
+              checked={place.shown}
+              onCheckedChange={(shown) => show(place.id, shown)}
+            />
+            <IconButton
+              size="sm"
+              variant="ghost"
+              aria-label={`Move ${place.label} up`}
+              aria-disabled={index === 0}
+              onClick={() => move(index, -1)}
+            >
+              <ArrowUp aria-hidden />
+            </IconButton>
+            <IconButton
+              size="sm"
+              variant="ghost"
+              aria-label={`Move ${place.label} down`}
+              aria-disabled={index === places.length - 1}
+              onClick={() => move(index, 1)}
+            >
+              <ArrowDown aria-hidden />
+            </IconButton>
+            <ConfirmDialog
+              trigger={
+                <IconButton size="sm" variant="ghost" aria-label={`Remove ${place.label}`}>
+                  <Trash2 aria-hidden />
+                </IconButton>
+              }
+              title={`Remove ${place.label}?`}
+              description="It goes from the navigation. What it shows is kept."
+              confirmLabel="Remove place"
+              variant="destructive"
+              onConfirm={() => remove(place)}
+            />
+          </li>
+        ))}
+      </ul>
+      <p role="status" className="sr-only">
+        {status}
+      </p>
+      <Button ref={add} variant="outline" className="justify-self-start" onClick={onAdd}>
+        Add a place
+      </Button>
+    </section>
+  )
+}
+```
